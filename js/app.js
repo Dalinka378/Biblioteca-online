@@ -145,9 +145,17 @@ document.getElementById("q").addEventListener("input", e => {
 document.querySelectorAll("nav [data-view]").forEach(btn => {
   btn.addEventListener("click", () => {
     view = btn.dataset.view;
-    history.replaceState(null, "", view === "catalog" ? location.pathname : "#" + view);
+    // pushState (nu replaceState) – fiecare secțiune devine un pas în istoricul browserului
+    history.pushState(null, "", view === "catalog" ? location.pathname : "#" + view);
     render();
   });
+});
+
+// Butonul Înapoi / Înainte al browserului (și adresa schimbată manual)
+window.addEventListener("popstate", () => {
+  const h = location.hash.slice(1);
+  view = VIEWS[h] ? h : "catalog";
+  render();
 });
 
 render();
