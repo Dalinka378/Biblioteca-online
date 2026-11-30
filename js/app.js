@@ -26,6 +26,18 @@ function dueDate(id) {
   return new Date(state.loans[id]).toLocaleDateString("ro-RO");
 }
 
+// Câte zile mai sunt până la termen (negativ = termenul a trecut)
+function daysLeft(id) {
+  return Math.ceil((state.loans[id] - Date.now()) / 864e5);
+}
+
+function dueText(id) {
+  const d = daysLeft(id);
+  if (d < 0) return `<span class="due late">Termen depășit cu ${-d} ${d === -1 ? "zi" : "zile"}!</span>`;
+  if (d === 0) return `<span class="due late">Returnează astăzi!</span>`;
+  return `<span class="due">Returnează până la ${dueDate(id)} (mai ai ${d} ${d === 1 ? "zi" : "zile"})</span>`;
+}
+
 // Câte exemplare mai sunt (scade cu 1 dacă utilizatorul a împrumutat cartea)
 function available(book) {
   return book.copies - (state.loans[book.id] ? 1 : 0);
@@ -57,7 +69,7 @@ function bookCard(b) {
   const loaned = !!state.loans[b.id];
   const fav = state.favs.includes(b.id);
   return `
-    <article class="bk">
+    <article class="bk${loaned && daysLeft(b.id) <= 0 ? " late" : ""}">
       <div class="cv img" style="background:${GENRE_COLORS[b.genre] || "#666"} url(${b.cover}) center / cover">
         <span>${b.genre} · ${b.year}</span>
         <b><a href="carte.html?id=${b.id}">${esc(b.title)}</a></b>
@@ -67,7 +79,7 @@ function bookCard(b) {
         <small>${esc(b.author)}</small>
         <p>${esc(b.desc)}</p>
         ${loaned
-          ? `<span class="due">Returnează până la ${dueDate(b.id)}</span>`
+          ? dueText(b.id)
           : `<span class="st">${available(b)} exemplare disponibile</span>`}
         <div class="row">
           ${loaned
