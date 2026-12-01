@@ -91,10 +91,6 @@ function bookCard(b) {
 }
 
 function render() {
-  document.getElementById("sort").addEventListener("change", e => {
-  sort = e.target.value;
-  render();
-});
   document.getElementById("cnt").textContent = Object.keys(state.loans).length;
   document.querySelectorAll("nav [data-view]").forEach(btn => {
     btn.className = btn.dataset.view === view ? "on" : "";
@@ -108,7 +104,7 @@ function render() {
   const list = filteredBooks();
   grid.innerHTML = list.length
     ? list.map(bookCard).join("")
-    : '<div class="emp">Nicio carte găsită.</div>';
+    : `<div class="emp">${VIEWS[view].empty}</div>`;
 }
 
 // Un singur ascultător pentru toate butoanele din grilă
@@ -139,6 +135,11 @@ document.getElementById("g").addEventListener("click", e => {
 
 document.getElementById("q").addEventListener("input", e => {
   query = e.target.value.toLowerCase();
+  render();
+});
+
+document.getElementById("sort").addEventListener("change", e => {
+  sort = e.target.value;
   render();
 });
 
